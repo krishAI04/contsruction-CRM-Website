@@ -19,6 +19,17 @@ class EmailService:
         return email_message
 
     @staticmethod
+    def send_queued_email_async(email_message, user):
+        email_message = EmailService.queue_email(email_message, user)
+        try:
+            from .tasks import send_email_message_task
+
+            task = send_email_message_task.delay(email_message.id, getattr(user, "id", None))
+            return email_message, task.id
+        except Exception:
+            return EmailService.send_queued_email(email_message, user), None
+
+    @staticmethod
     def send_queued_email(email_message, user):
         if settings.EMAIL_MODE != "smtp":
             email_message.status = email_message.Status.SENT

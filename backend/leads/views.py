@@ -53,6 +53,10 @@ class LeadViewSet(viewsets.ModelViewSet):
     permission_classes = [IsNotViewerForWrite]
     parser_classes = [JSONParser, MultiPartParser, FormParser]
     pagination_class = LeadPagination
+    filterset_fields = ("stage", "source", "assigned_to", "city", "project_type")
+    search_fields = ("name", "phone", "email", "city", "notes")
+    ordering_fields = ("created_at", "updated_at", "budget", "deal_value", "stage")
+    ordering = ("-created_at",)
 
     def get_serializer_class(self):
         if self.action == "retrieve":
@@ -60,6 +64,8 @@ class LeadViewSet(viewsets.ModelViewSet):
         return LeadSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Lead.objects.none()
         user = self.request.user
         qs = Lead.objects.select_related("source", "lost_reason", "assigned_to", "created_by").prefetch_related("activities", "proposals")
         if user.role == user.Role.EXECUTIVE and not user.team_visibility:

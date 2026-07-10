@@ -41,6 +41,8 @@ class UserViewSet(viewsets.ModelViewSet):
         return UserSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return User.objects.none()
         user = self.request.user
         qs = User.objects.select_related("organization").filter(is_active=True)
         if user.organization_id:

@@ -29,6 +29,14 @@ class EmailMessageViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="send")
     def send(self, request, pk=None):
+        email_message, task_id = EmailService.send_queued_email_async(self.get_object(), request.user)
+        data = EmailMessageSerializer(email_message).data
+        data["task_id"] = task_id
+        data["async"] = task_id is not None
+        return Response(data)
+
+    @action(detail=True, methods=["post"], url_path="send-now")
+    def send_now(self, request, pk=None):
         email_message = EmailService.send_queued_email(self.get_object(), request.user)
         return Response(EmailMessageSerializer(email_message).data)
 

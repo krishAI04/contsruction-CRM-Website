@@ -82,25 +82,55 @@ class AIService:
         }
 
     @staticmethod
+    def _with_microservice_or_local(feature, payload, local):
+        if not settings.AI_SERVICE_URL:
+            return local()
+        try:
+            import requests
+
+            response = requests.post(f"{settings.AI_SERVICE_URL}/ai/{feature}", json=payload, timeout=20)
+            response.raise_for_status()
+            data = response.json()
+            return {
+                "provider": data.get("provider", "fastapi-ai"),
+                "fallback_used": data.get("fallback_used", False),
+                "fallback_error": data.get("fallback_error", ""),
+                "output": data.get("output", {}),
+            }
+        except Exception as exc:
+            result = local()
+            result["fallback_used"] = True
+            result["fallback_error"] = f"AI microservice unavailable: {exc}"
+            return result
+
+    @staticmethod
     def generate_lead_score(lead):
-        return AIService._with_gemini_or_mock(
-            feature="lead_score",
-            prompt=f"Score this construction CRM lead. Return JSON with exactly these keys: score, reason, recommended_action. Lead: {AIService._lead_snapshot(lead)}",
-            mock=lambda: AIService._mock_score(lead),
+        return AIService._with_microservice_or_local(
+            feature="lead-score",
+            payload={"lead": AIService._lead_snapshot(lead)},
+            local=lambda: AIService._with_gemini_or_mock(
+                feature="lead_score",
+                prompt=f"Score this construction CRM lead. Return JSON with exactly these keys: score, reason, recommended_action. Lead: {AIService._lead_snapshot(lead)}",
+                mock=lambda: AIService._mock_score(lead),
+            ),
         )
 
     @staticmethod
     def generate_followup(lead):
         name = lead.name if lead else "Client"
         project = lead.get_project_type_display() if lead else "your project"
-        return AIService._with_gemini_or_mock(
-            feature="follow_up",
-            prompt=f"Create sales follow-up copy. Return JSON with exactly these keys: email_message, call_script, whatsapp_text. Lead: {AIService._lead_snapshot(lead)}",
-            mock=lambda: {
-                "email_message": f"Hi {name}, thank you for discussing {project} with UrbanNest Constructions. We can prepare a clear estimate and next-step plan after confirming your site details and timeline.",
-                "call_script": f"Confirm {name}'s project scope, budget comfort, timeline, site visit availability, and decision process.",
-                "whatsapp_text": f"Hi {name}, thanks for your interest in UrbanNest. I can share the next steps and estimate for your {project}. What time is good for a quick call?",
-            },
+        return AIService._with_microservice_or_local(
+            feature="follow-up",
+            payload={"lead": AIService._lead_snapshot(lead)},
+            local=lambda: AIService._with_gemini_or_mock(
+                feature="follow_up",
+                prompt=f"Create sales follow-up copy. Return JSON with exactly these keys: email_message, call_script, whatsapp_text. Lead: {AIService._lead_snapshot(lead)}",
+                mock=lambda: {
+                    "email_message": f"Hi {name}, thank you for discussing {project} with UrbanNest Constructions. We can prepare a clear estimate and next-step plan after confirming your site details and timeline.",
+                    "call_script": f"Confirm {name}'s project scope, budget comfort, timeline, site visit availability, and decision process.",
+                    "whatsapp_text": f"Hi {name}, thanks for your interest in UrbanNest. I can share the next steps and estimate for your {project}. What time is good for a quick call?",
+                },
+            ),
         )
 
     @staticmethod
@@ -108,34 +138,42 @@ class AIService:
         name = lead.name if lead else "Client"
         project = lead.get_project_type_display() if lead else "Construction Project"
         budget = lead.budget or 0
-        return AIService._with_gemini_or_mock(
+        return AIService._with_microservice_or_local(
             feature="proposal",
-            prompt=f"Write a practical construction proposal using the lead notes, budget, project type, timeline, stage, and all CRM context. Return JSON with exactly these keys: title, proposal_text, amount. Proposal text must include Project Understanding, Scope of Work, Timeline, Pricing, Terms, and Next Steps. Lead: {AIService._lead_snapshot(lead)}",
-            mock=lambda: {
-                "title": f"{project} Proposal for {name}",
-                "proposal_text": (
-                    f"Project Understanding\nUrbanNest understands that {name} is planning {project}.\n\n"
-                    "Scope of Work\nSite assessment, planning support, material coordination, execution milestones, and final handover.\n\n"
-                    "Estimated Timeline\nTimeline will be finalized after site visit and scope confirmation.\n\n"
-                    f"Price Estimate\nIndicative estimate: Rs. {budget}.\n\n"
-                    "Terms and Assumptions\nFinal pricing depends on site condition, selected materials, and approved drawings.\n\n"
-                    "Next Steps\nApprove the draft scope and schedule a site visit."
-                ),
-                "amount": float(budget or 0),
-            },
+            payload={"lead": AIService._lead_snapshot(lead)},
+            local=lambda: AIService._with_gemini_or_mock(
+                feature="proposal",
+                prompt=f"Write a practical construction proposal using the lead notes, budget, project type, timeline, stage, and all CRM context. Return JSON with exactly these keys: title, proposal_text, amount. Proposal text must include Project Understanding, Scope of Work, Timeline, Pricing, Terms, and Next Steps. Lead: {AIService._lead_snapshot(lead)}",
+                mock=lambda: {
+                    "title": f"{project} Proposal for {name}",
+                    "proposal_text": (
+                        f"Project Understanding\nUrbanNest understands that {name} is planning {project}.\n\n"
+                        "Scope of Work\nSite assessment, planning support, material coordination, execution milestones, and final handover.\n\n"
+                        "Estimated Timeline\nTimeline will be finalized after site visit and scope confirmation.\n\n"
+                        f"Price Estimate\nIndicative estimate: Rs. {budget}.\n\n"
+                        "Terms and Assumptions\nFinal pricing depends on site condition, selected materials, and approved drawings.\n\n"
+                        "Next Steps\nApprove the draft scope and schedule a site visit."
+                    ),
+                    "amount": float(budget or 0),
+                },
+            ),
         )
 
     @staticmethod
     def summarize_meeting(raw_notes):
-        return AIService._with_gemini_or_mock(
-            feature="meeting_summary",
-            prompt=f"Summarize this construction sales meeting. Return JSON with exactly these keys: summary, action_items, risks, next_follow_up_date. Raw notes: {raw_notes}",
-            mock=lambda: {
-                "summary": raw_notes[:240] if raw_notes else "Meeting notes captured.",
-                "action_items": ["Prepare estimate", "Confirm site visit", "Share material options"],
-                "risks": ["Budget and finish quality may need alignment"],
-                "next_follow_up_date": None,
-            },
+        return AIService._with_microservice_or_local(
+            feature="meeting-summary",
+            payload={"raw_notes": raw_notes},
+            local=lambda: AIService._with_gemini_or_mock(
+                feature="meeting_summary",
+                prompt=f"Summarize this construction sales meeting. Return JSON with exactly these keys: summary, action_items, risks, next_follow_up_date. Raw notes: {raw_notes}",
+                mock=lambda: {
+                    "summary": raw_notes[:240] if raw_notes else "Meeting notes captured.",
+                    "action_items": ["Prepare estimate", "Confirm site visit", "Share material options"],
+                    "risks": ["Budget and finish quality may need alignment"],
+                    "next_follow_up_date": None,
+                },
+            ),
         )
 
     @staticmethod
@@ -154,4 +192,3 @@ class AIService:
             return {"provider": "gemini", "fallback_used": False, "output": AIService._normalize_output(feature, json.loads(text), mock_output)}
         except Exception as exc:
             return {"provider": "mock", "fallback_used": True, "fallback_error": str(exc), "output": mock()}
-
