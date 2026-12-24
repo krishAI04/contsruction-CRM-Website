@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import gsap from "gsap";
-import { currentUser } from "./api";
+import { currentUser, hasServer } from "./api";
 import { startDemo } from "./demo";
 import { AppShell } from "./components/AppShell.jsx";
 import { Login } from "./pages/Login.jsx";
@@ -69,7 +69,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/home" element={<Landing />} />
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={hasServer ? <Login /> : <Navigate to="/demo" replace />} />
       <Route path="/demo" element={<Demo />} />
       <Route
         path="/*"

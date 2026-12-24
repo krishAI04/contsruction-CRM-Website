@@ -1,6 +1,9 @@
 import axios from "axios";
 import { demoAdapter, demoUser, endDemo } from "./demo";
 
+// Built without a server address (the Cloudflare demo site), only the demo works, so sign-in is hidden.
+export const hasServer = import.meta.env.DEV || Boolean(import.meta.env.VITE_API_BASE_URL);
+
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api",
 });

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
+import { hasServer } from "../api";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
@@ -132,7 +133,7 @@ export function Landing() {
               <button type="button" onClick={() => scrollToSection("demo-safe")} className="cursor-pointer hover:text-white">Demo</button>
             </div>
             <div className="flex items-center gap-4">
-            <Link to="/login" className="text-sm font-semibold text-white/78 hover:text-white">Sign in</Link>
+            {hasServer && <Link to="/login" className="text-sm font-semibold text-white/78 hover:text-white">Sign in</Link>}
             <button type="button" onClick={openDemo} className="rounded-md bg-white px-4 py-2.5 text-sm font-bold text-[#111827] transition hover:bg-blue-50">
               Open Demo
             </button>

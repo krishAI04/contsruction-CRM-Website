@@ -1,0 +1,11 @@
+{
+  // The public demo site. It is only static files: the demo runs in the visitor's browser.
+  // Publish with: npm run deploy:demo
+  "name": "buildflow-crm",
+  "compatibility_date": "2026-11-18",
+  "assets": {
+    "directory": "dist",
+    // Addresses like /demo and /leads exist only inside the app, so they all get index.html.
+    "not_found_handling": "single-page-application"
+  }
+}
