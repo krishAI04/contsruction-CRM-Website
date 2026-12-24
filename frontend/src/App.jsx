@@ -1,7 +1,9 @@
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { useLayoutEffect, useRef } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import gsap from "gsap";
 import { currentUser } from "./api";
+import { startDemo } from "./demo";
 import { AppShell } from "./components/AppShell.jsx";
 import { Login } from "./pages/Login.jsx";
 import { Landing } from "./pages/Landing.jsx";
@@ -19,6 +21,19 @@ import { Team } from "./pages/Team.jsx";
 
 function Protected({ children }) {
   return currentUser() ? children : <Navigate to="/login" replace />;
+}
+
+function Demo() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    startDemo();
+    queryClient.clear();
+    navigate("/dashboard", { replace: true });
+  }, [navigate, queryClient]);
+
+  return null;
 }
 
 function AnimatedRoutes() {
@@ -55,6 +70,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/home" element={<Landing />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/demo" element={<Demo />} />
       <Route
         path="/*"
         element={

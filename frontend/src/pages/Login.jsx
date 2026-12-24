@@ -37,6 +37,7 @@ export function Login() {
         <p className="text-sm font-semibold uppercase tracking-wide text-pine">BuildFlow CRM</p>
         <h1 className="mt-3 max-w-2xl text-4xl font-bold leading-tight md:text-5xl">AI sales operations for construction teams.</h1>
         <p className="mt-5 max-w-xl text-lg text-steel">Pipeline, proposals, follow-ups, email queue, and dashboard analytics in one recruiter-friendly full-stack CRM.</p>
+        <Link className="btn-primary mt-6 self-start" to="/demo">Try the demo without signing in</Link>
         <Link className="mt-6 inline-flex text-sm font-bold text-pine underline-offset-4 hover:underline" to="/home">Back to landing page</Link>
       </section>
       <section className="flex items-center justify-center border-l border-line bg-white px-6 py-10">

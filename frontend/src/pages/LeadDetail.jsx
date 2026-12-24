@@ -150,7 +150,7 @@ function AiTab({ lead, refresh }) {
       <div className="card">
         <h2 className="section-title">AI Output</h2>
         {!aiScore.data && !output && <p className="mt-3 text-sm text-steel">Generate a score or follow-up to see AI output here.</p>}
-        {aiScore.data && <Output title="Lead Score" data={aiScore.data.data.output} />}
+        {aiScore.data && <Score {...aiScore.data.data.output} />}
         {output && (
           <div className="mt-4 grid gap-3">
             <Message title="Email" text={output.email_message} action={<button className="btn-secondary" onClick={saveEmailDraft}><MailPlus size={16} /> Save Email Draft</button>} />
@@ -170,6 +170,13 @@ function ProposalTab({ lead, proposals, refresh }) {
   const moveStage = useMutation({ mutationFn: (payload) => api.patch(`/leads/${lead.id}/stage/`, payload), onSuccess: refresh });
   const stageSent = lead.stage === "proposal_sent" || lead.stage === "negotiation" || lead.stage === "won";
   const proposalOutput = aiProposal.data?.data?.output;
+
+  async function downloadPdf(proposal) {
+    const { data } = await api.get(`/proposals/${proposal.id}/pdf/`, { responseType: "blob" });
+    const url = URL.createObjectURL(data);
+    Object.assign(document.createElement("a"), { href: url, download: `proposal-${proposal.id}.pdf` }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   function saveProposalDraft() {
     createProposal.mutate({
@@ -206,7 +213,7 @@ function ProposalTab({ lead, proposals, refresh }) {
               <p className="mt-1 text-sm text-steel">Rs. {Number(proposal.amount).toLocaleString("en-IN")} / {proposal.status_label}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {proposal.status !== "approved" && <button className="btn-secondary" disabled={approveProposal.isPending} onClick={() => approveProposal.mutate(proposal.id)}>{approveProposal.isPending ? <Spinner /> : <CheckCircle2 size={16} />} {approveProposal.isPending ? "Approving..." : "Approve"}</button>}
-                <a className="btn-secondary" href={`${api.defaults.baseURL}/proposals/${proposal.id}/pdf/`}>Download PDF</a>
+                <button className="btn-secondary" onClick={() => downloadPdf(proposal)}>Download PDF</button>
                 <button className="btn-primary" disabled={moveStage.isPending || stageSent} onClick={() => moveStage.mutate({ stage: "proposal_sent" })}>{moveStage.isPending ? <Spinner /> : <CheckCircle2 size={16} />} {moveStage.isPending ? "Marking..." : stageSent ? "Sent" : "Mark Sent"}</button>
               </div>
               {moveStage.isSuccess && <p className="mt-2 rounded-md bg-blue-50 px-3 py-2 text-sm font-semibold text-pine">Proposal marked as sent. Lead moved to Proposal Sent.</p>}
@@ -285,11 +292,12 @@ function Spinner() {
   return <Loader2 className="animate-spin" size={16} aria-hidden="true" />;
 }
 
-function Output({ title, data }) {
+function Score({ score, reason, recommended_action: nextAction }) {
   return (
     <div className="mt-4 rounded-md border border-line bg-mist p-4">
-      <p className="font-semibold">{title}</p>
-      <pre className="mt-2 whitespace-pre-wrap text-sm text-steel">{JSON.stringify(data, null, 2)}</pre>
+      <p className="text-2xl font-bold text-pine">{score}/100</p>
+      <p className="mt-2 text-sm text-steel">{reason}</p>
+      <p className="mt-1 text-sm font-semibold">Next action: {nextAction}</p>
     </div>
   );
 }

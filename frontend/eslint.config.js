@@ -15,9 +15,13 @@ export default [
       globals: {
         document: "readonly",
         window: "readonly",
+        Blob: "readonly",
         FormData: "readonly",
+        URL: "readonly",
         localStorage: "readonly",
-        navigator: "readonly"
+        navigator: "readonly",
+        sessionStorage: "readonly",
+        setTimeout: "readonly"
       },
       parserOptions: {
         ecmaFeatures: { jsx: true },

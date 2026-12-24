@@ -49,7 +49,7 @@ export function Landing() {
   }
 
   function openDemo() {
-    navigate("/login");
+    navigate("/demo");
   }
 
   useLayoutEffect(() => {
@@ -131,9 +131,12 @@ export function Landing() {
               <button type="button" onClick={() => scrollToSection("proof")} className="cursor-pointer hover:text-white">Product</button>
               <button type="button" onClick={() => scrollToSection("demo-safe")} className="cursor-pointer hover:text-white">Demo</button>
             </div>
+            <div className="flex items-center gap-4">
+            <Link to="/login" className="text-sm font-semibold text-white/78 hover:text-white">Sign in</Link>
             <button type="button" onClick={openDemo} className="rounded-md bg-white px-4 py-2.5 text-sm font-bold text-[#111827] transition hover:bg-blue-50">
               Open Demo
             </button>
+            </div>
           </nav>
         </div>
 
@@ -150,7 +153,7 @@ export function Landing() {
                 BuildFlow helps a construction company capture leads, assign salespeople, generate follow-ups, prepare proposals, and monitor every deal from first call to final decision.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to="/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#2563eb] px-5 text-sm font-bold text-white transition hover:bg-blue-500">
+                <Link to="/demo" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#2563eb] px-5 text-sm font-bold text-white transition hover:bg-blue-500">
                   Try the CRM <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <button type="button" onClick={() => scrollToSection("proof")} className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/24 px-5 text-sm font-bold text-white transition hover:bg-white/10">
@@ -273,9 +276,9 @@ export function Landing() {
           <div className="reveal max-w-2xl">
             <p className="text-sm font-black uppercase tracking-[0.2em] text-blue-300">Ready to inspect</p>
             <h2 className="mt-3 text-4xl font-black tracking-tight">Open the live CRM demo.</h2>
-            <p className="mt-3 text-white/70">Use seeded demo users and explore the full construction sales workflow.</p>
+            <p className="mt-3 text-white/70">No sign-in needed. It opens with sample data and you can click through the full sales workflow.</p>
           </div>
-          <Link to="/login" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-white px-5 text-sm font-black text-[#111827] transition hover:bg-blue-50">
+          <Link to="/demo" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-white px-5 text-sm font-black text-[#111827] transition hover:bg-blue-50">
             Launch Demo <CheckCircle2 size={17} aria-hidden="true" />
           </Link>
         </div>

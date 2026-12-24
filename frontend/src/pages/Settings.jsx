@@ -3,17 +3,17 @@ import { PageTitle } from "./Dashboard.jsx";
 export function Settings() {
   return (
     <div className="space-y-5">
-      <PageTitle title="Settings" subtitle="Demo-safe operating modes and future integration scope." />
+      <PageTitle title="Settings" subtitle="How AI replies and emails work, and what comes next." />
       <section className="card">
         <h2 className="section-title">Current Modes</h2>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
-          <Mode label="AI" value="Mock by default; Gemini when AI_MODE=gemini and GEMINI_API_KEY is set." />
-          <Mode label="Email" value="Mock by default; Gmail SMTP when EMAIL_MODE=smtp and app password is configured." />
+          <Mode label="AI" value="Uses prepared sample replies. Google Gemini writes them once a key is connected." />
+          <Mode label="Email" value="Emails are not really sent yet. They go out from your Gmail once it is connected." />
         </div>
       </section>
       <section className="card">
-        <h2 className="section-title">Future Scope</h2>
-        <p className="mt-2 text-sm text-steel">Direct WhatsApp sending is intentionally outside V1. BuildFlow generates WhatsApp-ready text and supports copy-to-clipboard now; official WhatsApp Business API integration can be added later.</p>
+        <h2 className="section-title">WhatsApp</h2>
+        <p className="mt-2 text-sm text-steel">BuildFlow writes the WhatsApp message and you copy it with one click. Sending it directly can be added later with a WhatsApp Business account.</p>
       </section>
     </div>
   );
